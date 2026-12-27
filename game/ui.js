@@ -22,11 +22,11 @@
   // The night manager's intercom: story only, never part of the answer.
   const STORY = [
     'Evening. You\'re the new one. Good.', 'The button likes you so far.', 'Doing well. The last one did well too.', 'Lamps cost money. Count them anyway.', 'Be nice to the guests. They remember.',
-    'Ding means ding.', 'Nobody waits like you wait.', 'House rules. I did not write them.', 'Don\'t read the walls on this floor.', 'He left his umbrella last winter. He left in a hurry.',
-    'We never had a red button. Until tonight.', 'You still there? Good.', 'It moves when it\'s nervous.', 'The bulbs are fine. Something is eating the light.', 'Power\'s back. Mostly.',
-    'That passenger pressed floor 31. We have 30.', 'Never touch the moth. Ask the last operator.', 'Hear the wings?', 'Rain indoors. Normal.', 'It is sitting on the button. Looking at you.',
-    'Management says today is backwards.', 'Don\'t open the doors for it.', 'Hold on. No, really.', 'The last operator used this code to leave.', 'The doors never stick. Something is holding them.',
-    'Two bulbs died. Or were eaten.', 'Stars are good luck up here.', 'The passenger is waiting on the roof.', 'Nearly there. Keep your manners.', 'This is the last one. I may lie to you now.',
+    'Ding means ding.', 'The doors never stick. Something is holding them.', 'Two bulbs died. Or were eaten.', 'We never had a red button. Until tonight.', 'The bulbs are fine. Something is eating the light.',
+    'That passenger pressed floor 31. We have 30.', 'House rules. I did not write them.', 'You still there? Good.', 'He left his umbrella last winter. He left in a hurry.', 'Rain indoors. Normal.',
+    'Nobody waits like you wait.', 'Nearly there. Keep your manners.', 'The passenger is waiting on the roof.', 'Never touch the moth. Ask the last operator.', 'Hear the wings?',
+    'Don\'t read the walls on this floor.', 'It is sitting on the button. Looking at you.', 'It moves when it\'s nervous.', 'Power\'s back. Mostly.', 'Management says today is backwards.',
+    'Hold on. No, really.', 'Don\'t open the doors for it.', 'The last operator used this code to leave.', 'Stars are good luck up here.', 'This is the last one. I may lie to you now.',
   ];
 
   let saved = { level: 0, check: 0, run: newRun(), rules: [], sound: true, falls: 0, best: 0, unlocked: 1, stars: {}, levelFalls: 0, skips: 2, skipped: [], streak: 0, lastDaily: '', daily: { date: '', tries: 0 } };
@@ -398,7 +398,7 @@
       const n = levelNow(), into = index - firstFloor(n);
       saved.falls++;
       saved.levelFalls++;
-      saved.check = Math.floor(into / CHECKPOINT) * CHECKPOINT;
+      saved.check = checkpoint(into);
       save();
       const taunt = floorsIn(n) - into === 1 ? 'ONE floor from the end. ONE.' : TAUNTS[saved.falls % TAUNTS.length];
       title = 'YOU FELL';
@@ -435,13 +435,15 @@
     $('start').innerHTML = `<span class="disc">${ARROW}</span><b>RETRY</b><small>${where}</small>`;
   }
 
+  const checkpoint = into => (levelNow() < 3 ? into : Math.floor(into / CHECKPOINT) * CHECKPOINT);
+
   // The small arrow in the header: give up on this go and start it again.
   function restart() {
     if (!overlay.hidden || ended) return;
     clearFloor();
     if (mode === 'story') {
       const into = index - firstFloor(levelNow());
-      saved.check = Math.floor(into / CHECKPOINT) * CHECKPOINT;
+      saved.check = checkpoint(into);
       // Counts as a fall, so restarting can't be used to keep three stars.
       saved.falls++;
       saved.levelFalls++;
@@ -451,7 +453,7 @@
   }
 
   // ---- menus ----
-  const asksBags = n => [15, 27].some(at => levelOf(at) === n);
+  const asksBags = n => [10, 17].some(at => levelOf(at) === n);
 
   function drawMap() {
     $('map').hidden = $('pager').hidden = mode !== 'story';
@@ -473,7 +475,7 @@
     $('skip').hidden = true;
     $('daily').hidden = mode !== 'story';
     $('daily').textContent = saved.lastDaily === dateKey(new Date()) ? `Daily Shift ✓ · ${saved.streak}🔥` : 'Daily Shift';
-    // Two floors ask about the passenger met in level 1, so repeat that note.
+    // Floors 11 and 18 ask about the passenger met in level 1, so repeat that note.
     const note = mode === 'story' && showNotes && asksBags(saved.level) ? `\n\nYour notes: the passenger has ${saved.run.bags} bags.` : '';
     $('message').textContent = message + note;
     const rules = mode !== 'story' || firstFloor(saved.level) >= FLOORS.length ? Object.keys(HOUSE_RULES) : saved.rules;
