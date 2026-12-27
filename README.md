@@ -6,7 +6,7 @@ A one-button trick game. You operate a strange elevator and follow orders that t
 
 ## What's in it
 - 1,000 levels that get longer (5 floors in level 1, 33 by level 1000). The first 30 floors are hand-made, the rest generated.
-- A boss on every 10th floor, skips, stars, house rules that override later orders.
+- Very easy for the first 100 levels. A boss on every 10th floor, skips, stars, house rules that override orders for the rest of that level.
 - A Daily Shift (same 10 floors for everyone, with a streak) and an endless Overtime mode.
 - Ten lift designs that change with each level, a falling-lift scene and other animations.
 
