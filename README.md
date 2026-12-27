@@ -1,12 +1,28 @@
 # One Button Lift
 
-A trick game played with one button: 1,000 levels that get longer (5 floors in level 1, 33 by level 1000), boss floors every 10th floor, skips, an endless mode and a Daily Shift with a streak and shareable result. The first 30 floors are hand-made. Name is a placeholder.
+A one-button trick game. You operate a strange elevator and follow orders that try to catch you out.
 
-- Play online: https://dakidinesh.github.io/one-button-lift/
-- Play locally: open `game/index.html` in a browser.
-- Test the floor rules: `node --test`
-- Edit floors 1-30 in `game/logic.js` (one entry each). Tune later levels in `order()` in the same file.
-- Publish on itch.io: upload `one-button-lift-web.zip`, choose "HTML", tick "This file will be played in the browser".
+**Play:** https://dakidinesh.github.io/one-button-lift/
 
-Not done yet: Android APK, app icon, music, privacy policy, ads.
-Sounds are generated in code and icons are inline drawings, so there are no third-party assets.
+## What's in it
+- 1,000 levels that get longer (5 floors in level 1, 33 by level 1000). The first 30 floors are hand-made, the rest generated.
+- A boss on every 10th floor, skips, stars, house rules that override later orders.
+- A Daily Shift (same 10 floors for everyone, with a streak) and an endless Overtime mode.
+- Ten lift designs that change with each level, a falling-lift scene and other animations.
+
+## Run it
+No build step and no dependencies.
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1 -d game
+```
+
+Then open http://127.0.0.1:8765. Run the tests with `node --test`.
+
+## Publish
+Push to `main`. GitHub Actions runs the tests, then publishes the `game/` folder to GitHub Pages.
+
+For itch.io, zip the contents of `game/` and upload it as an HTML game.
+
+## Working on it
+Design decisions, file layout and pitfalls are in [CLAUDE.md](CLAUDE.md).
