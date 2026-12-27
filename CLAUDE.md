@@ -24,7 +24,7 @@ Put only tests in `test/`: `node --test` runs every `.js` file there.
 
 ## Things that break easily
 - Moving a hand-made floor: move the matching `STORY` line in `ui.js` too.
-- Floors that ask about the passenger's bags are at positions 11 and 18. `asksBags` in `ui.js` lists their indexes (10 and 17).
+- A bag question and the floor where that passenger gets in must be in the same level (floors 6 and 11, 13 and 18). A test checks this.
 - A house rule (umbrella, moth) lasts one level: the level must announce it before using it (`rulesFor`). Daily and Overtime always use both and list them on their menu. A test checks this.
 - A generated floor must not ask about the previous floor right after a checkpoint.
 - The clock and input must start as soon as an instruction is visible. A delay here once swallowed taps.
