@@ -5,7 +5,8 @@
   // Values that change from run to run, so answers can't be learned by heart.
   function newRun(random = Math.random) {
     const int = (a, b) => a + Math.floor(random() * (b - a + 1));
-    return { lamps: int(2, 5), bags: int(2, 4), working: int(2, 4) };
+    // One passenger for level 2 and another for level 3.
+    return { lamps: int(2, 5), bags: int(2, 4), working: int(2, 4), bags2: int(2, 4) };
   }
 
   const exact = n => ({ type: 'count', min: n, max: n });
@@ -20,22 +21,22 @@
     r => ({ text: "DON'T PRESS", time: 4, rule: none(), hint: 'Wait for the ring to empty.' }),
     r => ({ text: 'PRESS 3 TIMES', time: 6, rule: exact(3), hint: 'Three. Not two, not four.' }),
     r => ({ text: 'PRESS ONCE FOR EACH LAMP', lamps: r.lamps, time: 7, rule: exact(r.lamps), hint: 'Count the lamps.' }),
-    r => ({ text: 'A PASSENGER GETS IN.\nNOTE THEIR BAGS.\nPRESS ONCE TO GREET THEM.', bags: r.bags, time: 8, rule: exact(1), hint: 'One greeting. Remember the bags for later.' }),
+    r => ({ text: 'A PASSENGER GETS IN.\nPRESS ONCE TO GREET THEM.', time: 8, rule: exact(1), hint: 'One greeting is enough.' }),
 
-    r => ({ text: 'HOLD UNTIL THE DING', time: 7, rule: { type: 'holdUntil', at: 3.5, grace: 1.5 }, cue: 'ding', hint: 'Hold first, let go right after the ding.' }),
+    r => ({ text: 'A PASSENGER GETS IN.\nNOTE THEIR BAGS.\n\nHOLD UNTIL THE DING', bags: r.bags, time: 10, rule: { type: 'holdUntil', at: 3.5, grace: 1.5 }, cue: 'ding', hint: 'Hold first, let go right after the ding.' }),
     r => ({ text: 'THE DOORS ARE STUCK!\nPRESS 20 TIMES', time: 8, showCount: true, rule: { type: 'count', min: 20, max: Infinity }, hint: 'Faster.' }),
     r => ({ text: 'PRESS ONCE FOR EACH\nLAMP THAT IS LIT', lamps: r.working, deadLamps: 2, time: 7, rule: exact(r.working), hint: 'Dark lamps don\'t count.' }),
     r => ({ text: 'PRESS THE RED BUTTON', decoy: true, time: 5, rule: { type: 'alt' }, hint: 'This time there really is a red one.' }),
     r => ({ text: 'HOLD FOR 3 SECONDS', time: 9, hideRing: true, rule: { type: 'hold', min: 2.4, max: 3.8 }, hint: 'Count "one elevator, two elevator, three elevator".' }),
-    r => ({ text: 'PRESS ONCE FOR EACH\nOF THE PASSENGER\'S BAGS', time: 8, rule: exact(r.bags), hint: 'You met the passenger on floor 5.' }),
+    r => ({ text: 'PRESS ONCE FOR EACH\nOF THE PASSENGER\'S BAGS', time: 8, rule: exact(r.bags), hint: 'Count the bags you saw at the start of this level.' }),
 
     r => ({ text: 'NEW RULE, THIS LEVEL:\nSEE AN UMBRELLA?\nPRESS EXACTLY TWICE.\n\nPRESS ONCE TO AGREE.', icons: ['umbrella'], time: RULE_TIME, rule: exact(1), newRule: 'umbrella', hint: 'No umbrella rule yet on this floor: agree once.' }),
-    r => ({ text: 'DO NOT NOT PRESS', time: 5, rule: exact(1), hint: 'Two "nots" cancel out.' }),
+    r => ({ text: 'A PASSENGER GETS IN.\nNOTE THEIR BAGS.\n\nDO NOT NOT PRESS', bags: r.bags2, time: 8, rule: exact(1), hint: 'Two "nots" cancel out. Remember the bags.' }),
     r => ({ text: "DON'T PRESS", icons: ['umbrella'], time: 6, rule: exact(2), hint: 'The umbrella rule beats the sign: press twice.' }),
     r => ({ text: 'PRESS 4 TIMES', icons: ['umbrella'], time: 6, rule: exact(2), hint: 'Umbrella means exactly twice.' }),
     r => ({ text: 'WAIT FOR THE RING\nTO TURN RED,\nTHEN PRESS', time: 6, rule: { type: 'window', from: 0.7, to: 1 }, hint: 'Wait until the ring is red, then tap once.' }),
     r => ({ text: 'PRESS ONCE FOR EACH LAMP', icons: ['umbrella'], lamps: 5, time: 7, rule: exact(2), hint: 'The house rule still applies.' }),
-    r => ({ text: 'THOSE BAGS AGAIN.\nPRESS ONE MORE TIME\nTHAN THERE WERE BAGS.', time: 9, rule: exact(r.bags + 1), hint: 'Bags on floor 5, plus one.' }),
+    r => ({ text: 'THOSE BAGS AGAIN.\nPRESS ONE MORE TIME\nTHAN THERE WERE BAGS.', time: 9, rule: exact(r.bags2 + 1), hint: 'The bags you saw at the start of this level, plus one.' }),
 
     r => ({ text: 'NEW RULE, THIS LEVEL:\nA MOTH ON THE BUTTON\nMEANS HANDS OFF.\nNOTHING BEATS THE MOTH.\n\nPRESS ONCE TO AGREE.', time: RULE_TIME, rule: exact(1), newRule: 'moth', hint: 'Agree once.' }),
     r => ({ text: 'PRESS 5 TIMES', icons: ['moth'], time: 5, rule: none(), hint: 'Nothing beats the moth.' }),
