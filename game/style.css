@@ -88,7 +88,7 @@ footer { display: flex; justify-content: center; padding: 18px 0; }
 #overlay.locked button { pointer-events: none; }
 #overlay:not(.picking) #map, #overlay:not(.picking) #pager { display: none; }
 #overlay.picking #message, #overlay.picking #rules, #overlay.picking #earned, #overlay.picking #start, #overlay.picking #other { display: none; }
-#icons svg { width: 64px; height: 64px; }
+#icons svg { width: min(64px, 14vw); height: min(64px, 14vw); }
 @media (max-height: 700px) {
   #overlay { gap: 10px; padding: 16px; }
   #message { font-size: 16px; }

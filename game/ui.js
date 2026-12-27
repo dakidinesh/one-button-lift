@@ -34,6 +34,9 @@
   // A house rule lasts for its own level: these are the ones announced before the floor you resume on.
   const rulesAtCheck = () => level(saved.level, saved.run).slice(0, saved.check).map(f => f.newRule).filter(Boolean);
   saved.rules = rulesAtCheck();
+  saved.run = { ...newRun(), ...saved.run }; // older saves have no second passenger
+  // Bags of this level's passenger, if they got in before the floor you resume on.
+  const bagsNoted = () => { const met = level(saved.level, saved.run).slice(0, saved.check).find(f => f.bags); return met ? met.bags : 0; };
   let mode = 'story';
   let tricked = false;    // pressed before a changing order had changed
   let dailyFloors = [], today = '';
@@ -172,8 +175,9 @@
 
   // A floor already paid for with a skip.
   function passBy() {
-    $('text').textContent = 'SKIPPED ⏭';
-    later(700, moveOn);
+    // Skipping the floor where the passenger gets in mustn't hide their bags.
+    $('text').textContent = base.bags ? `SKIPPED ⏭\nTHE PASSENGER\nHAS ${base.bags} BAGS` : 'SKIPPED ⏭';
+    later(base.bags ? 2200 : 700, moveOn);
   }
 
   // Leave the current floor: go up, or finish the level.
@@ -457,8 +461,6 @@
   }
 
   // ---- menus ----
-  const asksBags = n => [10, 17].some(at => levelOf(at) === n);
-
   function drawMap() {
     $('map').hidden = $('pager').hidden = mode !== 'story';
     const first = page * PAGE;
@@ -479,8 +481,9 @@
     $('skip').hidden = true;
     $('daily').hidden = mode !== 'story';
     $('daily').textContent = saved.lastDaily === dateKey(new Date()) ? `Daily Shift ✓ · ${saved.streak}🔥` : 'Daily Shift';
-    // Floors 11 and 18 ask about the passenger met in level 1, so repeat that note.
-    const note = mode === 'story' && showNotes && asksBags(saved.level) ? `\n\nYour notes: the passenger has ${saved.run.bags} bags.` : '';
+    // Resuming after the passenger got in: repeat what you saw.
+    const bags = mode === 'story' && showNotes ? bagsNoted() : 0;
+    const note = bags ? `\n\nYour notes: the passenger has ${bags} bags.` : '';
     $('message').textContent = message + note;
     const rules = mode !== 'story' ? Object.keys(HOUSE_RULES) : saved.rules;
     $('rules').innerHTML = rules.length ? '<li><b>House rules</b></li>' + rules.map(r => `<li>${HOUSE_RULES[r]}</li>`).join('') : '';
@@ -520,8 +523,8 @@
     if (i !== saved.level) { saved.levelFalls = 0; saved.check = 0; saved.skipped = []; saved.rules = []; }
     saved.level = i;
     save();
-    // Show the note first when this level needs it.
-    if (asksBags(i)) return menu(`LEVEL ${i + 1}`, 'Check your notes.', 'Start level');
+    // Show the note first when resuming needs it.
+    if (bagsNoted()) return menu(`LEVEL ${i + 1}`, 'Check your notes.', 'Start level');
     startShift();
   }
 

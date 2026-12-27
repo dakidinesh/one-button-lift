@@ -176,6 +176,17 @@ test('the first 100 levels are very easy, then it gets harder', () => {
   }
 });
 
+test('a question about bags is about a passenger met in the same level', () => {
+  const run = newRun(() => 0);
+  for (let i = 0; i < TOTAL_LEVELS; i++) {
+    let met = false;
+    level(i, run).forEach((floor, n) => {
+      if (floor.bags) met = true;
+      else if (/BAGS/.test(floor.text)) assert.ok(met, `level ${i + 1} floor ${n + 1}`);
+    });
+  }
+});
+
 test('a house rule is announced in every level that uses it, with time to read', () => {
   for (let i = 0; i < TOTAL_LEVELS; i++) {
     const known = new Set();
