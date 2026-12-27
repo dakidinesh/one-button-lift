@@ -1,6 +1,6 @@
 # Project notes for One Button Lift
 
-Plain HTML, CSS and JavaScript. No framework, no build, no third-party assets (sounds are synthesised, art is CSS, inline SVG and emoji). Keep it that way unless asked.
+Plain HTML, CSS and JavaScript. No framework, no build, no third-party assets except two bundled OFL fonts in `game/fonts/` (Bungee for display, Fredoka for text); sounds are synthesised, art is CSS, inline SVG and emoji. Keep it that way unless asked.
 
 ## Files
 | File | What it holds |
@@ -19,20 +19,20 @@ Put only tests in `test/`: `node --test` runs every `.js` file there.
 - `FLOORS` holds the 30 hand-made floors in play order. Later floors come from `order()`, seeded by floor number, so they are the same for every player.
 - Each floor is `{ text, time, rule, hint, ... }`. Rule types: `count`, `window`, `hold`, `holdUntil`, `alt` (small red button), `pattern`, `sweep`.
 - `judge(floor)` takes `press`, `release` and `tick` and returns `'pass'`, `'fail'` or `null`.
-- `soften()` makes levels 1 to 9 easier (`EASE` table). `difficulty()` rises from level 5 to level 1000.
+- `soften()` adds time and slack: double at level 1, 1.5 at level 100, gone by level 300 (`easeFor`). `difficulty()` is 0 up to level 100, then rises to level 1000.
 - Retry: levels 1 to 3 restart on the failed floor; later levels restart the level, or the last 10-floor checkpoint.
 
 ## Things that break easily
 - Moving a hand-made floor: move the matching `STORY` line in `ui.js` too.
 - Floors that ask about the passenger's bags are at positions 11 and 18. `asksBags` in `ui.js` lists their indexes (10 and 17).
-- A rule (umbrella, moth) must be taught before a floor uses it. A test checks this.
+- A house rule (umbrella, moth) lasts one level: the level must announce it before using it (`rulesFor`). Daily and Overtime always use both and list them on their menu. A test checks this.
 - A generated floor must not ask about the previous floor right after a checkpoint.
 - The clock and input must start as soon as an instruction is visible. A delay here once swallowed taps.
 - Saved progress is in `localStorage` under `one-button-lift-levels`. Keep old saves loading: add fields with defaults.
 - The main button is brass or another theme colour, never red, so "press the red button" stays clear.
 
 ## What the owner has asked for
-- Easy at the start, with difficulty rising gradually. Friends found the first version too hard early on.
+- Very easy for the first 100 levels, then difficulty rising gradually. Friends found the first version too hard early on.
 - A rage-bait feel, but no fake "LEVEL COMPLETE" screen (removed on request).
 - A failure should say what the right answer was.
 - The game is inspired by the genre of one-button trick games (such as *Pressing Under Pressure* by Donitz). Keep names, art, puzzles and text original.
