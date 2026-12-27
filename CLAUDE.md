@@ -32,6 +32,7 @@ Put only tests in `test/`: `node --test` runs every `.js` file there.
 - The main button is brass or another theme colour, never red, so "press the red button" stays clear.
 
 ## What the owner has asked for
+- Commits and pull requests carry only the owner's name: commit as `dakidinesh <52737143+dakidinesh@users.noreply.github.com>`, with no `Co-Authored-By`, session link or "Generated with" line.
 - Very easy for the first 100 levels, then difficulty rising gradually. Friends found the first version too hard early on.
 - A rage-bait feel, but no fake "LEVEL COMPLETE" screen (removed on request).
 - A failure should say what the right answer was.
