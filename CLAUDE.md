@@ -1,6 +1,6 @@
 # Project notes for One Button Lift
 
-Plain HTML, CSS and JavaScript. No framework, no build, no third-party assets (sounds are synthesised, art is CSS, inline SVG and emoji). Keep it that way unless asked.
+Plain HTML, CSS and JavaScript. No framework, no build, no third-party assets except two bundled OFL fonts in `game/fonts/` (Bungee for display, Fredoka for text); sounds are synthesised, art is CSS, inline SVG and emoji. Keep it that way unless asked.
 
 ## Files
 | File | What it holds |

@@ -15,7 +15,7 @@
   const ICONS = {
     umbrella: '<svg viewBox="0 0 100 100"><path fill="#7ec8ff" d="M50 10C25 10 8 30 6 52c7-7 15-7 22 0 7-7 15-7 22 0 7-7 15-7 22 0 7-7 15-7 22 0C92 30 75 10 50 10z"/><path fill="none" stroke="#f6e7c8" stroke-width="6" stroke-linecap="round" d="M50 50v30c0 10-14 10-14 0"/></svg>',
     moth: '<svg viewBox="0 0 100 100"><path fill="#cdbfae" d="M47 40C25 8 2 16 8 38c3 12 18 16 34 14-20 4-28 20-16 28s22-8 24-22c2 14 12 30 24 22s4-24-16-28c16 2 31-2 34-14 6-22-17-30-39 2z"/><ellipse cx="50" cy="54" rx="5" ry="22" fill="#6b5a48"/><path fill="none" stroke="#cdbfae" stroke-width="3" d="M48 34 38 18M52 34l10-16"/></svg>',
-    stop: '<svg viewBox="0 0 100 100"><path fill="#d8402f" d="M30 6h40l24 24v40L70 94H30L6 70V30z"/><text x="50" y="61" text-anchor="middle" font-size="28" font-weight="bold" font-family="Arial" fill="#fff">STOP</text></svg>',
+    stop: '<svg viewBox="0 0 100 100"><path fill="#d8402f" d="M30 6h40l24 24v40L70 94H30L6 70V30z"/><text x="50" y="61" text-anchor="middle" font-size="28" font-weight="bold" font-family="Bungee, Arial" fill="#fff">STOP</text></svg>',
     bag: '<svg viewBox="0 0 100 100"><path fill="none" stroke="#d9a066" stroke-width="8" d="M35 34v-8c0-18 30-18 30 0v8"/><rect x="14" y="32" width="72" height="58" rx="10" fill="#b5713a"/></svg>',
   };
 
