@@ -1,6 +1,6 @@
 // Screen, input, sound and saving. The rules live in logic.js.
 (function () {
-  const { FLOORS, judge, newRun, overtime, knockAt, TOTAL_LEVELS, CHECKPOINT, floorsIn, firstFloor, levelOf, level, stars, daily, dateKey, nextStreak } = window.Lift;
+  const { judge, newRun, overtime, knockAt, TOTAL_LEVELS, CHECKPOINT, floorsIn, firstFloor, levelOf, level, stars, daily, dateKey, nextStreak } = window.Lift;
   const PAGE = 20;
   const $ = id => document.getElementById(id);
   const lift = $('lift'), button = $('button'), overlay = $('overlay');
@@ -31,6 +31,9 @@
 
   let saved = { level: 0, check: 0, run: newRun(), rules: [], sound: true, falls: 0, best: 0, unlocked: 1, stars: {}, levelFalls: 0, skips: 2, skipped: [], streak: 0, lastDaily: '', daily: { date: '', tries: 0 } };
   try { saved = { ...saved, ...JSON.parse(localStorage.getItem(SAVE)) }; } catch (e) { /* no storage: play without saving */ }
+  // A house rule lasts for its own level: these are the ones announced before the floor you resume on.
+  const rulesAtCheck = () => level(saved.level, saved.run).slice(0, saved.check).map(f => f.newRule).filter(Boolean);
+  saved.rules = rulesAtCheck();
   let mode = 'story';
   let tricked = false;    // pressed before a changing order had changed
   let dailyFloors = [], today = '';
@@ -288,6 +291,7 @@
     saved.stars[n] = Math.max(saved.stars[n] || 0, earned);
     saved.levelFalls = 0;
     saved.check = 0;
+    saved.rules = [];
     saved.unlocked = Math.max(saved.unlocked, Math.min(n + 2, TOTAL_LEVELS));
     saved.level = Math.min(n + 1, TOTAL_LEVELS - 1);
     save();
@@ -478,7 +482,7 @@
     // Floors 11 and 18 ask about the passenger met in level 1, so repeat that note.
     const note = mode === 'story' && showNotes && asksBags(saved.level) ? `\n\nYour notes: the passenger has ${saved.run.bags} bags.` : '';
     $('message').textContent = message + note;
-    const rules = mode !== 'story' || firstFloor(saved.level) >= FLOORS.length ? Object.keys(HOUSE_RULES) : saved.rules;
+    const rules = mode !== 'story' ? Object.keys(HOUSE_RULES) : saved.rules;
     $('rules').innerHTML = rules.length ? '<li><b>House rules</b></li>' + rules.map(r => `<li>${HOUSE_RULES[r]}</li>`).join('') : '';
     $('start').textContent = action;
     page = Math.floor(saved.level / PAGE);
@@ -503,7 +507,7 @@
     // Start at the level's first floor, or its last checkpoint.
     const from = firstFloor(saved.level) + saved.check;
     if (from === 0) saved.run = newRun();
-    saved.rules = FLOORS.slice(0, from).map(f => f(saved.run).newRule).filter(Boolean);
+    saved.rules = rulesAtCheck();
     loaded = -1;
     save();
     enter(from);
@@ -513,7 +517,7 @@
     if (i >= saved.unlocked) return;
     resume = null;
     showNotes = true;
-    if (i !== saved.level) { saved.levelFalls = 0; saved.check = 0; saved.skipped = []; }
+    if (i !== saved.level) { saved.levelFalls = 0; saved.check = 0; saved.skipped = []; saved.rules = []; }
     saved.level = i;
     save();
     // Show the note first when this level needs it.

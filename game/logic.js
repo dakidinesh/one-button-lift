@@ -13,6 +13,7 @@
   const HOLD = 0.5; // a press at least this long counts as "hold"
   const knockAt = i => 0.8 + i * 0.55;
   const knocksEnd = n => knockAt(n - 1) + 0.2;
+  const RULE_TIME = 16; // a new house rule takes longer to read than an order
 
   const FLOORS = [
     r => ({ text: 'PRESS', time: 5, rule: exact(1), hint: 'Sometimes it really is that simple.' }),
@@ -28,7 +29,7 @@
     r => ({ text: 'HOLD FOR 3 SECONDS', time: 9, hideRing: true, rule: { type: 'hold', min: 2.4, max: 3.8 }, hint: 'Count "one elevator, two elevator, three elevator".' }),
     r => ({ text: 'PRESS ONCE FOR EACH\nOF THE PASSENGER\'S BAGS', time: 8, rule: exact(r.bags), hint: 'You met the passenger on floor 5.' }),
 
-    r => ({ text: 'NEW HOUSE RULE:\nSEE AN UMBRELLA?\nPRESS EXACTLY TWICE. ALWAYS.\n\nPRESS ONCE TO AGREE.', icons: ['umbrella'], time: 10, rule: exact(1), newRule: 'umbrella', hint: 'No umbrella rule yet on this floor: agree once.' }),
+    r => ({ text: 'NEW RULE, THIS LEVEL:\nSEE AN UMBRELLA?\nPRESS EXACTLY TWICE.\n\nPRESS ONCE TO AGREE.', icons: ['umbrella'], time: RULE_TIME, rule: exact(1), newRule: 'umbrella', hint: 'No umbrella rule yet on this floor: agree once.' }),
     r => ({ text: 'DO NOT NOT PRESS', time: 5, rule: exact(1), hint: 'Two "nots" cancel out.' }),
     r => ({ text: "DON'T PRESS", icons: ['umbrella'], time: 6, rule: exact(2), hint: 'The umbrella rule beats the sign: press twice.' }),
     r => ({ text: 'PRESS 4 TIMES', icons: ['umbrella'], time: 6, rule: exact(2), hint: 'Umbrella means exactly twice.' }),
@@ -36,10 +37,10 @@
     r => ({ text: 'PRESS ONCE FOR EACH LAMP', icons: ['umbrella'], lamps: 5, time: 7, rule: exact(2), hint: 'The house rule still applies.' }),
     r => ({ text: 'THOSE BAGS AGAIN.\nPRESS ONE MORE TIME\nTHAN THERE WERE BAGS.', time: 9, rule: exact(r.bags + 1), hint: 'Bags on floor 5, plus one.' }),
 
-    r => ({ text: 'NEW HOUSE RULE:\nA MOTH ON THE BUTTON\nMEANS HANDS OFF.\nNOTHING BEATS THE MOTH.\n\nPRESS ONCE TO AGREE.', time: 10, rule: exact(1), newRule: 'moth', hint: 'Agree once.' }),
+    r => ({ text: 'NEW RULE, THIS LEVEL:\nA MOTH ON THE BUTTON\nMEANS HANDS OFF.\nNOTHING BEATS THE MOTH.\n\nPRESS ONCE TO AGREE.', time: RULE_TIME, rule: exact(1), newRule: 'moth', hint: 'Agree once.' }),
     r => ({ text: 'PRESS 5 TIMES', icons: ['moth'], time: 5, rule: none(), hint: 'Nothing beats the moth.' }),
     r => ({ text: 'PRESS TWICE', mirrored: true, time: 6, rule: exact(2), hint: 'The sign was back to front: press twice.' }),
-    r => ({ text: 'PRESS ONCE', icons: ['umbrella', 'moth'], time: 5, rule: none(), hint: 'The moth beats the umbrella too.' }),
+    r => ({ text: 'PRESS ONCE', icons: ['moth'], time: 5, rule: none(), hint: 'Nothing beats the moth.' }),
     r => ({ text: 'CATCH IT!\nPRESS 5 TIMES', runaway: true, showCount: true, time: 10, rule: exact(5), hint: 'Five catches, no more.' }),
     r => ({ text: 'PRESS 4 TIMES', blackout: 1.4, time: 8, rule: exact(4), hint: 'The lights go out. The order stays: four.' }),
     r => ({ text: "IT'S OPPOSITE DAY.\nDON'T PRESS.", time: 6, rule: exact(1), hint: 'Opposite of "don\'t press" is press.' }),
@@ -156,8 +157,9 @@
     return i;
   };
 
-  // 0 for the first levels, 1 at level 1000. Drives every limit below.
-  const difficulty = n => Math.min(1, Math.max(0, (n - 5) / (TOTAL_LEVELS - 5)));
+  // 0 up to level 100, then climbs to 1 at level 1000. Drives every limit below.
+  const EASY_LEVELS = 100;
+  const difficulty = n => Math.min(1, Math.max(0, (n - EASY_LEVELS) / (TOTAL_LEVELS - EASY_LEVELS)));
 
   function seeded(seed) {
     let a = seed >>> 0;
@@ -192,8 +194,20 @@
     return `The answer was: ${answer}.`;
   }
 
+  // ---- house rules last for one level only, so each level announces its own ----
+  const ANNOUNCE = { umbrella: FLOORS[11], moth: FLOORS[18] };
+  const announce = name => ({ ...ANNOUNCE[name](), hint: 'A new house rule: press once to agree.' });
+
+  // The rules a generated level uses. Floors 1 to 30 teach their own.
+  function rulesFor(index) {
+    if (firstFloor(index + 1) <= FLOORS.length) return [];
+    if (index >= EASY_LEVELS && index % 4 === 3) return ['umbrella', 'moth'];
+    return [['umbrella'], ['moth'], []][index % 3];
+  }
+
   // One generated floor. `previous` is the press count of the floor before it, if any.
-  function order(d, random, previous) {
+  // `rules` are the house rules announced so far; `use` forces a floor about one of them.
+  function order(d, random, previous, rules = ['umbrella', 'moth'], use = null) {
     const int = (a, b) => a + Math.floor(random() * (b - a + 1));
     const chance = p => random() < p;
     const mix = (easy, hard) => easy + (hard - easy) * d;
@@ -211,9 +225,6 @@
       () => still("DON'T PRESS"),
       () => still('DO NOT NOT NOT PRESS'),
       () => counted('DO NOT NOT PRESS', 1),
-      () => counted(`PRESS ${k + 1} TIMES`, 2, { icons: ['umbrella'] }),
-      () => still(`PRESS ${k} TIMES`, { icons: ['moth'] }),
-      () => still(`PRESS ${k} TIMES`, { icons: ['umbrella', 'moth'] }),
       () => ({ text: 'PRESS THE RED BUTTON', decoy: true, rule: { type: 'alt' }, time: mix(3.5, 1.9) }),
       () => { const n = int(2, Math.round(mix(4, 8))); const after = knocksEnd(n); return { text: 'WAIT, THEN KNOCK BACK\nTHE SAME NUMBER', knocks: n, rule: { ...exact(n), after }, time: after + n * perTap + spare + 1 }; },
       () => { const steps = Array.from({ length: Math.round(mix(3, 6)) }, () => (chance(0.4) ? 'hold' : 'tap')); return { text: 'REPEAT THE CODE', rule: { type: 'pattern', steps }, time: read + steps.reduce((sum, x) => sum + (x === 'hold' ? 1 : 0.5), 0) + spare }; },
@@ -221,9 +232,15 @@
       () => { const secs = int(2, 4), slack = mix(0.8, 0.4); return { text: `HOLD FOR ${secs} SECONDS`, hideRing: true, rule: { type: 'hold', min: secs - slack, max: secs + slack }, time: read + secs + 2 + spare }; },
       () => { const from = mix(0.65, 0.82); return { text: 'PRESS AT THE\nVERY END', rule: { type: 'window', from, to: 1 }, time: mix(6, 4) }; },
     ];
+    const ruled = {
+      umbrella: () => counted(`PRESS ${k + 1} TIMES`, 2, { icons: ['umbrella'] }),
+      moth: () => still(`PRESS ${k} TIMES`, { icons: ['moth'] }),
+    };
+    kinds.push(...rules.map(name => ruled[name]));
+    if (rules.length === 2) kinds.push(() => still(`PRESS ${k} TIMES`, { icons: ['umbrella', 'moth'] }));
     if (previous > 0) kinds.push(() => counted('SAME NUMBER AS THE\nLAST FLOOR', previous), () => counted('ONE MORE THAN THE\nLAST FLOOR', previous + 1));
 
-    const floor = kinds[int(0, kinds.length - 1)]();
+    const floor = use ? ruled[use]() : kinds[int(0, kinds.length - 1)]();
     // Twists stack on top, more often the higher you go.
     if (floor.rule.type === 'count' && !floor.knocks) {
       if (chance(mix(0, 0.45))) { floor.mirrored = true; floor.time += mix(1.2, 0.7); }
@@ -256,9 +273,10 @@
   function boss(at) {
     if ((at + 1) % 10) return null;
     const number = (at + 1) / 10 - 1;
-    const d = difficulty(levelOf(at) + 1);
+    const index = levelOf(at);
+    const d = difficulty(index + 1);
     const random = seeded((at + 1) * 104729);
-    const count = at < 300 ? 2 : at < 600 ? 3 : 4;
+    const count = index < EASY_LEVELS ? 2 : index < 400 ? 3 : 4;
     const lead = Array.from({ length: count }, () => {
       const k = 2 + Math.floor(random() * 3);
       const kinds = [
@@ -275,9 +293,11 @@
     return { ...BOSSES[number % BOSSES.length], lead };
   }
 
-  // ---- a gentle start: levels 1 to 9 give more time and more room for error ----
-  const EASE = [2, 1.8, 1.6, 1.45, 1.35, 1.25, 1.18, 1.12, 1.06];
-  const easeFor = index => EASE[index] || 1;
+  // ---- a gentle start: extra time and room for error ----
+  // Double at level 1, still 1.5 at level 100, gone by level 300.
+  const easeFor = index => (index < EASY_LEVELS
+    ? 2 - 0.5 * index / (EASY_LEVELS - 1)
+    : Math.max(1, 1.5 - 0.5 * (index - EASY_LEVELS + 1) / 200));
 
   function soften(floor, ease) {
     if (ease === 1) return floor;
@@ -297,18 +317,30 @@
   function level(index, run) {
     const floors = [];
     let previous = 0;
+    const toAnnounce = [...rulesFor(index)];
+    const rules = [];
+    let used = 0; // floors since the last announcement
     for (let i = 0; i < floorsIn(index); i++) {
       const at = firstFloor(index) + i;
       // A retry can start at a checkpoint, so it can't ask about the floor before it.
       if (i % CHECKPOINT === 0) previous = 0;
       // Later floors of a level are a little harder than its first.
-      const floor = at < FLOORS.length
-        ? FLOORS[at](run)
-        : order(difficulty(index + 1 + i / floorsIn(index)), seeded((at + 1) * 7919), previous);
+      let floor;
+      if (at < FLOORS.length) floor = FLOORS[at](run);
+      else if (toAnnounce.length) {
+        rules.push(toAnnounce.shift());
+        floor = announce(rules[rules.length - 1]);
+        used = 0;
+      } else {
+        used++;
+        // Every fourth floor puts an announced rule to work, so it isn't forgotten.
+        const use = rules.length && used % 4 === 2 ? rules[Math.floor(used / 4) % rules.length] : null;
+        floor = order(difficulty(index + 1 + i / floorsIn(index)), seeded((at + 1) * 7919), previous, rules, use);
+      }
       const gentle = soften(floor, easeFor(index));
       const passenger = boss(at);
       if (passenger) gentle.boss = { ...passenger, lead: passenger.lead.map(o => soften(o, easeFor(index))) };
-      previous = floor.rule.type === 'count' ? floor.rule.min : 0;
+      previous = floor.rule.type === 'count' && !floor.newRule ? floor.rule.min : 0;
       floors.push(gentle);
     }
     return floors;

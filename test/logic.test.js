@@ -164,10 +164,26 @@ test('every tenth floor is a boss whose orders can be beaten and lost', () => {
   }
 });
 
-test('early levels are gentler, fading to normal by level 10', () => {
-  for (let i = 1; i < 12; i++) assert.ok(easeFor(i) <= easeFor(i - 1));
-  assert.strictEqual(easeFor(9), 1);
+test('the first 100 levels are very easy, then it gets harder', () => {
+  for (let i = 1; i < TOTAL_LEVELS; i++) assert.ok(easeFor(i) <= easeFor(i - 1));
+  assert.ok(easeFor(99) >= 1.5);
+  assert.strictEqual(easeFor(299), 1);
+  assert.strictEqual(difficulty(100), 0);
+  assert.ok(difficulty(101) > 0);
   assert.ok(level(0, newRun())[0].time >= 10);
+  for (let i = 0; i < 100; i++) {
+    for (const f of level(i, newRun()).slice(firstFloor(i) < 30 ? 30 - firstFloor(i) : 0)) assert.ok(!f.mirrored && !f.blackout && !f.runaway && !f.fakes, `level ${i + 1}: ${f.text}`);
+  }
+});
+
+test('a house rule is announced in every level that uses it, with time to read', () => {
+  for (let i = 0; i < TOTAL_LEVELS; i++) {
+    const known = new Set();
+    level(i, newRun()).forEach((floor, n) => {
+      if (floor.newRule) { known.add(floor.newRule); assert.ok(floor.time >= 16); return; }
+      for (const icon of floor.icons || []) assert.ok(known.has(icon), `level ${i + 1} floor ${n + 1}: ${icon}`);
+    });
+  }
 });
 
 test('a trick is taught before it is used, a few at a time', () => {
