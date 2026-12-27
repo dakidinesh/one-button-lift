@@ -22,33 +22,32 @@
     r => ({ text: 'A PASSENGER GETS IN.\nNOTE THEIR BAGS.\nPRESS ONCE TO GREET THEM.', bags: r.bags, time: 8, rule: exact(1), hint: 'One greeting. Remember the bags for later.' }),
 
     r => ({ text: 'HOLD UNTIL THE DING', time: 7, rule: { type: 'holdUntil', at: 3.5, grace: 1.5 }, cue: 'ding', hint: 'Hold first, let go right after the ding.' }),
-    r => ({ text: 'PRESS WHEN THE RING\nIS NEARLY EMPTY', time: 6, rule: { type: 'window', from: 0.7, to: 1 }, hint: 'Patience. Press in the last quarter.' }),
-    r => ({ text: 'NEW HOUSE RULE:\nSEE AN UMBRELLA?\nPRESS EXACTLY TWICE. ALWAYS.\n\nPRESS ONCE TO AGREE.', icons: ['umbrella'], time: 10, rule: exact(1), newRule: 'umbrella', hint: 'No umbrella rule yet on this floor: agree once.' }),
-    r => ({ text: 'PRESS TWICE', mirrored: true, time: 6, rule: exact(2), hint: 'The sign was back to front: press twice.' }),
-    r => ({ text: "DON'T PRESS", icons: ['umbrella'], time: 6, rule: exact(2), hint: 'The umbrella rule beats the sign: press twice.' }),
-
+    r => ({ text: 'THE DOORS ARE STUCK!\nPRESS 20 TIMES', time: 8, showCount: true, rule: { type: 'count', min: 20, max: Infinity }, hint: 'Faster.' }),
+    r => ({ text: 'PRESS ONCE FOR EACH\nLAMP THAT IS LIT', lamps: r.working, deadLamps: 2, time: 7, rule: exact(r.working), hint: 'Dark lamps don\'t count.' }),
     r => ({ text: 'PRESS THE RED BUTTON', decoy: true, time: 5, rule: { type: 'alt' }, hint: 'This time there really is a red one.' }),
-    r => ({ text: 'DO NOT NOT PRESS', time: 5, rule: exact(1), hint: 'Two "nots" cancel out.' }),
-    r => ({ text: 'CATCH IT!\nPRESS 5 TIMES', runaway: true, showCount: true, time: 10, rule: exact(5), hint: 'Five catches, no more.' }),
     r => ({ text: 'HOLD FOR 3 SECONDS', time: 9, hideRing: true, rule: { type: 'hold', min: 2.4, max: 3.8 }, hint: 'Count "one elevator, two elevator, three elevator".' }),
-    r => ({ text: 'PRESS 4 TIMES', blackout: 1.4, time: 8, rule: exact(4), hint: 'The lights go out. The order stays: four.' }),
-
     r => ({ text: 'PRESS ONCE FOR EACH\nOF THE PASSENGER\'S BAGS', time: 8, rule: exact(r.bags), hint: 'You met the passenger on floor 5.' }),
+
+    r => ({ text: 'NEW HOUSE RULE:\nSEE AN UMBRELLA?\nPRESS EXACTLY TWICE. ALWAYS.\n\nPRESS ONCE TO AGREE.', icons: ['umbrella'], time: 10, rule: exact(1), newRule: 'umbrella', hint: 'No umbrella rule yet on this floor: agree once.' }),
+    r => ({ text: 'DO NOT NOT PRESS', time: 5, rule: exact(1), hint: 'Two "nots" cancel out.' }),
+    r => ({ text: "DON'T PRESS", icons: ['umbrella'], time: 6, rule: exact(2), hint: 'The umbrella rule beats the sign: press twice.' }),
+    r => ({ text: 'PRESS 4 TIMES', icons: ['umbrella'], time: 6, rule: exact(2), hint: 'Umbrella means exactly twice.' }),
+    r => ({ text: 'WAIT FOR THE RING\nTO TURN RED,\nTHEN PRESS', time: 6, rule: { type: 'window', from: 0.7, to: 1 }, hint: 'Wait until the ring is red, then tap once.' }),
+    r => ({ text: 'PRESS ONCE FOR EACH LAMP', icons: ['umbrella'], lamps: 5, time: 7, rule: exact(2), hint: 'The house rule still applies.' }),
+    r => ({ text: 'THOSE BAGS AGAIN.\nPRESS ONE MORE TIME\nTHAN THERE WERE BAGS.', time: 9, rule: exact(r.bags + 1), hint: 'Bags on floor 5, plus one.' }),
+
     r => ({ text: 'NEW HOUSE RULE:\nA MOTH ON THE BUTTON\nMEANS HANDS OFF.\nNOTHING BEATS THE MOTH.\n\nPRESS ONCE TO AGREE.', time: 10, rule: exact(1), newRule: 'moth', hint: 'Agree once.' }),
     r => ({ text: 'PRESS 5 TIMES', icons: ['moth'], time: 5, rule: none(), hint: 'Nothing beats the moth.' }),
-    r => ({ text: 'PRESS 4 TIMES', icons: ['umbrella'], time: 6, rule: exact(2), hint: 'Umbrella means exactly twice.' }),
+    r => ({ text: 'PRESS TWICE', mirrored: true, time: 6, rule: exact(2), hint: 'The sign was back to front: press twice.' }),
     r => ({ text: 'PRESS ONCE', icons: ['umbrella', 'moth'], time: 5, rule: none(), hint: 'The moth beats the umbrella too.' }),
-
+    r => ({ text: 'CATCH IT!\nPRESS 5 TIMES', runaway: true, showCount: true, time: 10, rule: exact(5), hint: 'Five catches, no more.' }),
+    r => ({ text: 'PRESS 4 TIMES', blackout: 1.4, time: 8, rule: exact(4), hint: 'The lights go out. The order stays: four.' }),
     r => ({ text: "IT'S OPPOSITE DAY.\nDON'T PRESS.", time: 6, rule: exact(1), hint: 'Opposite of "don\'t press" is press.' }),
-    r => ({ text: 'SOMEONE IS KNOCKING.\nWAIT, THEN KNOCK BACK\nTHE SAME NUMBER.', knocks: r.lamps, time: 11, rule: { ...exact(r.lamps), after: knocksEnd(r.lamps) }, hint: 'Count the knocks. Let them finish.' }),
     r => ({ text: 'HOLD.\nLET GO ON GREEN.', time: 10, rule: { type: 'holdUntil', at: 6, grace: 1.3 }, cue: 'green', fakes: [{ at: 2, text: 'LET GO!' }, { at: 4, text: 'NOW?' }], hint: 'Only the green light counts.' }),
-    r => ({ text: 'SECRET CODE:\nTAP, HOLD, TAP', time: 9, rule: { type: 'pattern', steps: ['tap', 'hold', 'tap'] }, hint: 'A quick tap, a long press, a quick tap.' }),
-    r => ({ text: 'THE DOORS ARE STUCK!\nPRESS 20 TIMES', time: 8, showCount: true, rule: { type: 'count', min: 20, max: Infinity }, hint: 'Faster.' }),
 
-    r => ({ text: 'PRESS ONCE FOR EACH\nLAMP THAT IS LIT', lamps: r.working, deadLamps: 2, time: 7, rule: exact(r.working), hint: 'Dark lamps don\'t count.' }),
+    r => ({ text: 'SOMEONE IS KNOCKING.\nWAIT, THEN KNOCK BACK\nTHE SAME NUMBER.', knocks: r.lamps, time: 11, rule: { ...exact(r.lamps), after: knocksEnd(r.lamps) }, hint: 'Count the knocks. Let them finish.' }),
+    r => ({ text: 'SECRET CODE:\nTAP, HOLD, TAP', time: 9, rule: { type: 'pattern', steps: ['tap', 'hold', 'tap'] }, hint: 'A quick tap, a long press, a quick tap.' }),
     r => ({ text: 'PRESS WHEN THE LIGHT\nREACHES THE STAR', time: 12, rule: { type: 'sweep', spots: 7, step: 0.45, target: 4 }, hint: 'Watch one lap, then press on the star.' }),
-    r => ({ text: 'THOSE BAGS AGAIN.\nPRESS ONE MORE TIME\nTHAN THERE WERE BAGS.', time: 9, rule: exact(r.bags + 1), hint: 'Bags on floor 5, plus one.' }),
-    r => ({ text: 'PRESS ONCE FOR EACH LAMP', icons: ['umbrella'], lamps: 5, time: 7, rule: exact(2), hint: 'The house rule still applies.' }),
     r => ({ text: "DON'T PRESS.\nWHATEVER HAPPENS.", time: 15, rule: none(), fakes: [{ at: 3, text: 'FREE PRIZE!\nPRESS NOW' }, { at: 6, text: 'INTERCOM: OK, YOU\nCAN PRESS NOW' }, { at: 9, text: 'PRESS TO FINISH' }, { at: 12, text: 'SERIOUSLY.\nPRESS IT.' }], hint: 'Whatever happens.' }),
   ];
 
@@ -227,14 +226,14 @@
     const floor = kinds[int(0, kinds.length - 1)]();
     // Twists stack on top, more often the higher you go.
     if (floor.rule.type === 'count' && !floor.knocks) {
-      if (chance(mix(0.1, 0.45))) { floor.mirrored = true; floor.time += mix(1.2, 0.7); }
-      if (floor.rule.min > 0 && !floor.lamps && chance(mix(0.08, 0.4))) floor.blackout = mix(2.2, 1.3);
-      if (floor.rule.min > 0 && chance(mix(0.08, 0.35))) { floor.runaway = true; floor.showCount = d < 0.5; floor.time += floor.rule.min * mix(0.35, 0.2); }
+      if (chance(mix(0, 0.45))) { floor.mirrored = true; floor.time += mix(1.2, 0.7); }
+      if (floor.rule.min > 0 && !floor.lamps && chance(mix(0, 0.4))) floor.blackout = mix(2.2, 1.3);
+      if (floor.rule.min > 0 && chance(mix(0, 0.35))) { floor.runaway = true; floor.showCount = d < 0.5; floor.time += floor.rule.min * mix(0.35, 0.2); }
     }
     floor.hint = explain(floor);
     // Ragebait: show one order, then change it. Early presses lose.
     const plain = floor.rule.type === 'count' && !floor.knocks && !floor.lamps && !floor.blackout && !floor.runaway && !floor.icons;
-    if (plain && chance(mix(0.3, 0.55))) {
+    if (plain && chance(mix(0, 0.55))) {
       const at = mix(1.8, 1.2);
       floor.fakes = [{ at, text: `WAIT, CHANGE OF PLAN:\n${floor.text}` }];
       floor.text = chance(0.5) ? `PRESS ${floor.rule.min + 2} TIMES` : 'PRESS ONCE';
@@ -268,11 +267,30 @@
         () => ({ text: "DON'T PRESS", rule: none(), time: 2.8 - d }),
         () => ({ text: 'DO NOT NOT PRESS', rule: exact(1), time: 3.8 - d }),
       ];
-      const order = kinds[Math.floor(random() * kinds.length)]();
+      // The first boss comes before double negatives are taught.
+      const order = kinds[Math.floor(random() * (at < 20 ? kinds.length - 1 : kinds.length))]();
       order.hint = explain(order);
       return order;
     });
     return { ...BOSSES[number % BOSSES.length], lead };
+  }
+
+  // ---- a gentle start: levels 1 to 9 give more time and more room for error ----
+  const EASE = [2, 1.8, 1.6, 1.45, 1.35, 1.25, 1.18, 1.12, 1.06];
+  const easeFor = index => EASE[index] || 1;
+
+  function soften(floor, ease) {
+    if (ease === 1) return floor;
+    const r = floor.rule, extra = ease - 1;
+    // "Don't press" floors stay short: more time there is only more waiting.
+    if (r.type === 'count' && r.max === 0) return floor;
+    if (r.type === 'window') return { ...floor, rule: { ...r, from: r.from - 0.25 * extra } };
+    if (r.type === 'hold') return { ...floor, rule: { ...r, min: Math.max(0.8, r.min - 0.8 * extra), max: r.max + extra } };
+    if (r.type === 'holdUntil') return { ...floor, time: floor.time * ease, rule: { ...r, grace: r.grace * (1 + 1.5 * extra) } };
+    const softened = { ...floor, time: floor.time * ease };
+    if (r.type === 'sweep') softened.rule = { ...r, step: r.step * (1 + extra / 2) };
+    if (floor.blackout) softened.blackout = floor.blackout * ease;
+    return softened;
   }
 
   // All the floors of a level. `index` starts at 0.
@@ -287,10 +305,11 @@
       const floor = at < FLOORS.length
         ? FLOORS[at](run)
         : order(difficulty(index + 1 + i / floorsIn(index)), seeded((at + 1) * 7919), previous);
+      const gentle = soften(floor, easeFor(index));
       const passenger = boss(at);
-      if (passenger) floor.boss = passenger;
+      if (passenger) gentle.boss = { ...passenger, lead: passenger.lead.map(o => soften(o, easeFor(index))) };
       previous = floor.rule.type === 'count' ? floor.rule.min : 0;
-      floors.push(floor);
+      floors.push(gentle);
     }
     return floors;
   }
@@ -320,7 +339,7 @@
 
   const stars = falls => (falls === 0 ? 3 : falls <= 2 ? 2 : 1);
 
-  const api = { FLOORS, judge, newRun, overtime, knockAt, SETTLE, TOTAL_LEVELS, CHECKPOINT, floorsIn, firstFloor, levelOf, level, difficulty, stars, daily, dateKey, nextStreak, boss };
+  const api = { FLOORS, judge, newRun, overtime, knockAt, SETTLE, TOTAL_LEVELS, CHECKPOINT, floorsIn, firstFloor, levelOf, level, difficulty, stars, daily, dateKey, nextStreak, boss, easeFor };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Lift = api;
 })(this);

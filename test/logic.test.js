@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require('node:test');
 const assert = require('node:assert');
-const { FLOORS, judge, newRun, overtime, TOTAL_LEVELS, floorsIn, firstFloor, levelOf, level, difficulty, stars, daily, dateKey, nextStreak } = require('../game/logic.js');
+const { FLOORS, judge, newRun, overtime, TOTAL_LEVELS, floorsIn, firstFloor, levelOf, level, difficulty, stars, daily, dateKey, nextStreak, easeFor } = require('../game/logic.js');
 
 // Plays a floor at 60 fps with a list of [downTime, upTime] touches.
 function play(floor, touches) {
@@ -63,7 +63,7 @@ test('overtime floors are always winnable and losable, even late on', () => {
 });
 
 test('knocking back too early fails', () => {
-  const floor = FLOORS[21](newRun(() => 0));
+  const floor = FLOORS.map(make => make(newRun(() => 0))).find(f => f.knocks);
   assert.strictEqual(play(floor, [[0.3, 0.35]]), 'fail');
 });
 
@@ -86,7 +86,7 @@ test('every floor of all 1000 levels is beatable at human speed and losable', ()
     assert.strictEqual(floors.length, floorsIn(i));
     floors.forEach((floor, n) => {
       const label = `level ${i + 1} floor ${n + 1}: ${floor.text}`;
-      if (firstFloor(i) + n >= 30) assert.strictEqual(play(floor, human(floor)), 'pass', label);
+      assert.strictEqual(play(floor, human(floor)), 'pass', label);
       assert.strictEqual(play(floor, blunder(floor)), 'fail', label);
     });
   }
@@ -162,4 +162,23 @@ test('every tenth floor is a boss whose orders can be beaten and lost', () => {
       }
     });
   }
+});
+
+test('early levels are gentler, fading to normal by level 10', () => {
+  for (let i = 1; i < 12; i++) assert.ok(easeFor(i) <= easeFor(i - 1));
+  assert.strictEqual(easeFor(9), 1);
+  assert.ok(level(0, newRun())[0].time >= 10);
+});
+
+test('a trick is taught before it is used, a few at a time', () => {
+  const floors = Array.from({ length: 5 }, (_, i) => level(i, newRun())).flat();
+  const first = predicate => floors.findIndex(predicate);
+  for (const rule of ['umbrella', 'moth']) {
+    // The floor that teaches a rule may show its icon, so "same floor" is fine.
+    assert.ok(first(f => f.newRule === rule) <= first(f => (f.icons || []).includes(rule)), rule);
+  }
+  // Nothing tricky in level 1, and no double negative before level 3.
+  assert.ok(floors.slice(0, 5).every(f => ['count'].includes(f.rule.type) && !f.icons));
+  assert.ok(first(f => /NOT NOT/.test(f.text)) >= firstFloor(2));
+  assert.ok(floors[9].boss.lead.every(f => !/NOT NOT/.test(f.text)));
 });
