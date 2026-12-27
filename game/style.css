@@ -1,21 +1,26 @@
+/* Bundled fonts (SIL Open Font License, see fonts/). Bungee has one weight, so keep it at 400. */
+@font-face { font-family: "Bungee"; src: url("fonts/bungee.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fredoka"; src: url("fonts/fredoka.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+:root { --display: "Bungee", "Arial Black", Impact, sans-serif; --body: "Fredoka", "Trebuchet MS", sans-serif; }
+
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; background: #0d0805; color: #f6e7c8; font-family: Georgia, "Times New Roman", serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+html, body { height: 100%; overflow: hidden; background: #0d0805; color: #f6e7c8; font-family: var(--body); font-weight: 500; user-select: none; -webkit-user-select: none; touch-action: none; }
 [hidden] { display: none !important; }
 
 #lift { position: relative; display: flex; flex-direction: column; max-width: 480px; height: 100%; margin: 0 auto; padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom); background: linear-gradient(90deg, #24150c, #3b2414 50%, #24150c); }
 header { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; }
-#floor { min-width: 84px; padding: 4px 14px; border: 2px solid #b88a3b; border-radius: 8px; background: #120b06; color: #ffb347; font: bold 30px/1.3 ui-monospace, Menlo, monospace; text-align: center; }
+#floor { min-width: 84px; padding: 4px 14px; border: 2px solid #b88a3b; border-radius: 8px; background: #120b06; color: #ffb347; font: 400 30px/1.3 var(--display); text-align: center; }
 
 #cab { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 6px solid #b88a3b; border-radius: 12px 12px 4px 4px; background: radial-gradient(circle at 50% 0, #5a3a20, #1d120a 80%); }
 #scene { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; height: 100%; padding: 12px; text-align: center; }
-#text { font-size: clamp(20px, 6vw, 30px); line-height: 1.35; white-space: pre-line; letter-spacing: .02em; }
+#text { font-weight: 600; font-size: clamp(20px, 6vw, 30px); line-height: 1.35; white-space: pre-line; letter-spacing: .02em; }
 #lamps, #icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 #lamps i { width: 30px; height: 30px; border-radius: 50%; background: #ffd56b; box-shadow: 0 0 18px 5px #ffb347aa; }
 #lamps i.dead { background: #3a2a1c; box-shadow: none; }
 #lamps i.green { background: #5cf08a; box-shadow: 0 0 26px 10px #35d46baa; }
 #lamps i.amber { background: #ff9d2e; }
 #icons svg { width: 84px; height: 84px; }
-#count { font: bold 26px ui-monospace, Menlo, monospace; color: #ffb347; }
+#count { font: 400 26px var(--display); color: #ffb347; }
 
 .door { position: absolute; top: 0; bottom: 0; width: 50%; background: repeating-linear-gradient(90deg, #7a5424 0 10px, #8d642d 10px 12px); transition: transform .35s ease-in-out; }
 .left { left: 0; border-right: 2px solid #2b1a0a; transform: translateX(-101%); }
@@ -32,11 +37,11 @@ footer { display: flex; justify-content: center; padding: 18px 0; }
 #button.down { transform: translateY(7px); box-shadow: 0 2px 0 #4a3010, 0 4px 8px #0009; }
 
 #overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 28px; overflow-y: auto; background: #0d0805f2; text-align: center; }
-#title { font-size: 40px; letter-spacing: .08em; color: #ffb347; }
+#title { font: 400 40px/1.2 var(--display); letter-spacing: .08em; color: #ffb347; }
 #message { font-size: 19px; line-height: 1.5; white-space: pre-line; }
 #rules { list-style: none; font-size: 15px; line-height: 1.6; color: #cbb58c; }
-.big { padding: 14px 34px; border: 0; border-radius: 30px; background: #c8922f; color: #1b120c; font: bold 20px Georgia, serif; cursor: pointer; }
-.small { padding: 8px 12px; border: 1px solid #b88a3b; border-radius: 20px; background: none; color: #f6e7c8; font: 14px Georgia, serif; cursor: pointer; }
+.big { padding: 14px 34px; border: 0; border-radius: 30px; background: #c8922f; color: #1b120c; font: 400 18px var(--display); cursor: pointer; }
+.small { padding: 8px 12px; border: 1px solid #b88a3b; border-radius: 20px; background: none; color: #f6e7c8; font: 500 15px var(--body); cursor: pointer; }
 
 #lift.failed { background: #3d0b08; }
 #lift.failed #cab { border-color: #e0483a; }
@@ -62,8 +67,8 @@ footer { display: flex; justify-content: center; padding: 18px 0; }
 
 #overlay { gap: 14px; justify-content: safe center; }
 #map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; flex: none; }
-#map button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid #b88a3b; border-radius: 12px; background: #2b1a0e; color: #f6e7c8; font: 13px Georgia, serif; cursor: pointer; }
-#map b { font-size: 20px; color: #ffb347; }
+#map button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid #b88a3b; border-radius: 12px; background: #2b1a0e; color: #f6e7c8; font: 500 13px var(--body); cursor: pointer; }
+#map b { font: 400 18px var(--display); font-size: 20px; color: #ffb347; }
 #map em { font-style: normal; color: #ffb347; }
 #map button:disabled { opacity: .4; cursor: default; }
 #lift.sunrise #overlay .small { border-color: #2a1a0c; color: #2a1a0c; }
@@ -71,7 +76,7 @@ footer { display: flex; justify-content: center; padding: 18px 0; }
 #map em { font-size: 11px; }
 #pager { display: flex; align-items: center; gap: 14px; font-size: 14px; }
 #pager button:disabled { opacity: .3; }
-#title { font-size: 30px; }
+#title { font-size: clamp(24px, 7.4vw, 30px); }
 #floor { font-size: 26px; }
 #where { font-size: 15px; color: #cbb58c; }
 #earned { display: flex; gap: 14px; font-size: 62px; line-height: 1; }
@@ -109,8 +114,8 @@ header { gap: 8px; }
 .disc { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; background: radial-gradient(circle at 38% 32%, #ffe6a3, #c8922f 55%, #7b5316); box-shadow: 0 9px 0 #4a3010, 0 14px 24px #000a; color: #3a2408; margin-bottom: 8px; transition: transform .08s, box-shadow .08s; }
 .disc svg { width: 56px; height: 56px; }
 #start:active .disc { transform: translateY(7px); box-shadow: 0 2px 0 #4a3010, 0 4px 8px #000a; }
-#start b { font-size: 22px; letter-spacing: .18em; }
-#start small { font-size: 13px; color: #cbb58c; }
+#start b { font: 400 20px var(--display); letter-spacing: .18em; }
+#start small { font: 500 13px var(--body); letter-spacing: normal; color: #cbb58c; }
 /* Dimmed while the button is still ignoring taps, then it springs to life. */
 #overlay.fallen.locked .disc { filter: grayscale(.8) brightness(.6); }
 #overlay.fallen:not(.locked) .disc { animation: ready .4s ease-out; }
@@ -179,8 +184,8 @@ header { gap: 8px; }
 #plunge .cable { position: absolute; left: 50%; margin-left: -3px; width: 6px; background: #9a8a70; }
 #plunge .upper { top: 0; height: 18%; }
 #plunge .lower { top: 18%; height: 12%; }
-#plunge .counter { position: absolute; top: 18px; left: 50%; translate: -50% 0; min-width: 130px; padding: 4px 18px; border: 3px solid #e0483a; border-radius: 10px; background: #120b06; color: #ff5a48; font: bold 40px ui-monospace, Menlo, monospace; text-align: center; }
-#plunge .word { position: absolute; left: 0; right: 0; top: 14%; z-index: 1; color: #ffe6a3; font: bold 52px Georgia, serif; text-align: center; text-shadow: 0 4px 0 #7b1b12; opacity: 0; }
+#plunge .counter { position: absolute; top: 18px; left: 50%; translate: -50% 0; min-width: 130px; padding: 4px 18px; border: 3px solid #e0483a; border-radius: 10px; background: #120b06; color: #ff5a48; font: 400 36px var(--display); text-align: center; }
+#plunge .word { position: absolute; left: 0; right: 0; top: 14%; z-index: 1; color: #ffe6a3; font: 400 48px var(--display); text-align: center; text-shadow: 0 4px 0 #7b1b12; opacity: 0; }
 
 /* 0-0.35s snap, 0.35-1.25s plunge, 1.25s crash */
 #plunge .upper { animation: snapUp .25s .35s ease-out forwards; }
@@ -202,7 +207,7 @@ header { gap: 8px; }
 /* Boss floors and skips */
 #boss { display: flex; flex-direction: column; align-items: center; line-height: 1; }
 #boss span { font-size: 64px; animation: hover 1.6s ease-in-out infinite; }
-#boss i { font-style: normal; font-size: 18px; letter-spacing: 6px; color: #ff5a48; }
+#boss i { font-family: var(--display); font-style: normal; font-size: 18px; letter-spacing: 6px; color: #ff5a48; }
 #boss.hurt { animation: quake .4s; }
 #cab:has(#boss:not([hidden])) { border-color: #ff5a48; box-shadow: inset 0 0 50px #ff2a1755; }
 #overlay.picking #skip { display: none; }
